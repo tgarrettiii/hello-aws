@@ -19,7 +19,7 @@ provider "aws" {
 }
 
 module "hello_service" {
-  source       = "git::https://github.com"
+    source     = "github.com/tgarrettiii/github-workflows//terraform-modules/lambda-api?ref=main"
   service_name = "hello-aws-java"
   runtime      = "java21"
   route_key    = "GET /hello"
