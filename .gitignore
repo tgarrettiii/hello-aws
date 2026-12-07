@@ -1,0 +1,6 @@
+target/
+.terraform/
+*.tfstate
+*.tfstate.*
+.idea/
+*.iml
