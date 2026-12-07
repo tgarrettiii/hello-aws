@@ -6,12 +6,7 @@ terraform {
     }
   }
 
-  backend "s3" {
-    bucket       = "tfstate-596144666371-596144666371-us-west-2-an"
-    key          = "hello-aws/terraform.tfstate"
-    region       = "us-west-2"
-    use_lockfile = true
-  }
+  backend "s3" {}
 }
 
 provider "aws" {
