@@ -9,14 +9,14 @@ on:
 
 jobs:
   ci:
-    uses: tgarrettiii/lambda/ci-java-lambda.yml@main
+    uses: tgarrettiii/github-workflows/ci-java-lambda.yml@main
 
   # Teams can optionally insert custom integration/smoke test jobs right here!
 
   cd:
     needs: ci
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    uses: tgarrettiii/lambda/ci-java-lambda/cd-terraform.yml@main
+    uses:  tgarrettiii/github-workflows/.github/workflows/ci-java-lambda/cd-terraform.yml@main
     with:
       aws_region: 'us-west-2'
       environment: 'dev'
