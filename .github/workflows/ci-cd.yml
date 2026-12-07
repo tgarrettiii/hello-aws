@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # JOB 1: Runs on EVERY Pull Request and Push (100% Free Open-Source Scanners)
   build-and-scan:
