@@ -10,15 +10,19 @@ on:
 jobs:
   ci:
     uses: tgarrettiii/github-workflows/.github/workflows/ci-java-lambda.yml@main
+    with:
+      java_version: '21'
+      artifact_name: 'lambda-package'
 
   # Teams can optionally insert custom integration/smoke test jobs right here!
 
   cd:
     needs: ci
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    uses:  tgarrettiii/github-workflows/.github/workflows/cd-terraform.yml@main
+    uses: tgarrettiii/github-workflows/.github/workflows/cd-terraform.yml@main
     with:
       aws_region: 'us-west-2'
+      artifact_name: 'lambda-package'
       environment: 'dev'
     secrets:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
