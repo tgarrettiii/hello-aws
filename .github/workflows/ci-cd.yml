@@ -1,0 +1,92 @@
+name: Build, Security Scan & Deploy
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  # JOB 1: Runs on EVERY Pull Request and Push (100% Free Open-Source Scanners)
+  build-and-scan:
+    name: Build & Security Scans
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Lets Gitleaks scan commit history for leaked keys
+
+      - name: Secret Scan (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build Quarkus Lambda Package
+        run: ./mvnw clean package -DskipTests
+
+      - name: Dependency Vulnerability Scan (Trivy SCA)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1' # Blocks PR if HIGH/CRITICAL library CVEs exist
+
+      - name: Terraform Security Scan (Trivy IaC)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'config'
+          scan-ref: '.'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1' # Blocks PR if HIGH/CRITICAL AWS misconfigs exist
+
+      - name: Java Static Code Analysis (Semgrep SAST)
+        uses: semgrep/semgrep-action@v1
+        env:
+          SEMGREP_RULES: p/java
+
+      - name: Upload Lambda Zip for Deployment
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-package
+          path: target/function.zip
+
+  # JOB 2: Runs ONLY after Job 1 passes AND code is merged/pushed to main
+  deploy:
+    name: Terraform Deploy to AWS
+    needs: build-and-scan
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: us-west-2
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Download Built Lambda Zip
+        uses: actions/download-artifact@v4
+        with:
+          name: lambda-package
+          path: target/
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init (Connects to S3 State)
+        run: terraform init
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve
