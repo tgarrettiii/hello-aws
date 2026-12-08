@@ -12,6 +12,10 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   ci:
     if: ${{ github.event.inputs.destroy != 'true' }}
@@ -26,7 +30,7 @@ jobs:
 
   cd:
     needs: ci
-    if: ${{ always() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ always() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch'))) }}
     uses: tgarrettiii/github-workflows/.github/workflows/cd-terraform.yml@main
     with:
       aws_region: 'us-west-2'
@@ -34,6 +38,7 @@ jobs:
       package_path: 'target/function.zip'
       environment: 'dev'
       destroy: ${{ github.event.inputs.destroy == 'true' }}
+      plan_only: ${{ github.event_name == 'pull_request' }}
     secrets:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
