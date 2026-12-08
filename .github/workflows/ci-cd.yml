@@ -19,6 +19,8 @@ jobs:
     with:
       java_version: '21'
       build_tool: 'maven'
+      run_tests: true
+      test_command: './mvnw test -B'
       artifact_name: 'lambda-package'
       package_path: 'target/function.zip'
 
