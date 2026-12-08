@@ -18,6 +18,7 @@ jobs:
     uses: tgarrettiii/github-workflows/.github/workflows/ci-java-lambda.yml@main
     with:
       java_version: '21'
+      build_tool: 'maven'
       artifact_name: 'lambda-package'
       package_path: 'target/function.zip'
 
