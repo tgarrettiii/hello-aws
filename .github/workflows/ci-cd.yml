@@ -19,6 +19,7 @@ jobs:
     with:
       java_version: '21'
       artifact_name: 'lambda-package'
+      package_path: 'target/function.zip'
 
   cd:
     needs: ci
@@ -27,6 +28,7 @@ jobs:
     with:
       aws_region: 'us-west-2'
       artifact_name: 'lambda-package'
+      package_path: 'target/function.zip'
       environment: 'dev'
       destroy: ${{ github.event.inputs.destroy == 'true' }}
     secrets:
