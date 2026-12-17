@@ -2,11 +2,6 @@ name: Application CI/CD
 
 on:
   workflow_dispatch:
-    inputs:
-      destroy:
-        description: 'Destroy AWS infrastructure?'
-        type: boolean
-        default: false
   pull_request:
     branches: [ main ]
   push:
@@ -14,31 +9,19 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
-  ci:
-    if: ${{ github.event.inputs.destroy != 'true' }}
-    uses: tgarrettiii/github-workflows/.github/workflows/ci-java-lambda.yml@main
+  ecs-ci-cd:
+    uses: tgarrettiii/github-workflows/.github/workflows/ci-java-ecs.yml@main
     with:
       java_version: '21'
-      build_tool: 'maven'
-      run_tests: true
-      test_command: './mvnw test -B'
-      artifact_name: 'lambda-package'
-      package_path: 'target/function.zip'
-
-  cd:
-    needs: ci
-    if: ${{ always() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch'))) }}
-    uses: tgarrettiii/github-workflows/.github/workflows/cd-terraform.yml@main
-    with:
       aws_region: 'us-west-2'
-      artifact_name: 'lambda-package'
-      package_path: 'target/function.zip'
-      environment: 'dev'
-      destroy: ${{ github.event.inputs.destroy == 'true' }}
-      plan_only: ${{ github.event_name == 'pull_request' }}
+      ecr_repository: 'quick-demo' # Update if your ECR repo in ecr-dev.tf has a different name
+      ecs_cluster: 'dev-cluster'
+      ecs_service: 'dev-service'
+      dockerfile_path: 'src/main/docker/Dockerfile.jvm'
+      run_tests: true
+      deploy: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     secrets:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
