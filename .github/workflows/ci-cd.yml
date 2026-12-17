@@ -16,7 +16,7 @@ jobs:
     with:
       java_version: '21'
       aws_region: 'us-west-2'
-      ecr_repository: 'quick-demo' # Update if your ECR repo in ecr-dev.tf has a different name
+      ecr_repository: 'dev_repository' # Update if your ECR repo in ecr-dev.tf has a different name
       ecs_cluster: 'dev-cluster'
       ecs_service: 'dev-service'
       dockerfile_path: 'src/main/docker/Dockerfile.jvm'
