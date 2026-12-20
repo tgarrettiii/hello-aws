@@ -21,16 +21,12 @@ permissions:
   contents: read
   pull-requests: write
 
-env:
-  TARGET_ENV: ${{ inputs.environment || 'dev' }}
-  SERVICE_NAME: ${{ github.event.repository.name }}
-
 jobs:
   terraform:
     uses: tgarrettiii/github-workflows/.github/workflows/cd-ecs-terraform.yml@main
     with:
       aws_region: 'us-west-2'
-      environment: ${{ env.TARGET_ENV }}
+      environment: ${{ inputs.environment || 'dev' }}
       working_directory: 'terraform'
       plan_only: ${{ github.event_name == 'pull_request' }}
     secrets:
@@ -43,9 +39,9 @@ jobs:
     with:
       java_version: '21'
       aws_region: 'us-west-2'
-      ecr_repository: "${{ env.TARGET_ENV }}_${{ env.SERVICE_NAME }}"
-      ecs_cluster: "${{ env.TARGET_ENV }}-cluster"
-      ecs_service: "${{ env.TARGET_ENV }}-${{ env.SERVICE_NAME }}-service"
+      ecr_repository: "${{ inputs.environment || 'dev' }}_${{ github.event.repository.name }}"
+      ecs_cluster: "${{ inputs.environment || 'dev' }}-cluster"
+      ecs_service: "${{ inputs.environment || 'dev' }}-${{ github.event.repository.name }}-service"
       dockerfile_path: 'src/main/docker/Dockerfile.jvm'
       run_tests: true
       deploy: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
