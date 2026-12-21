@@ -17,6 +17,7 @@ resource "aws_db_instance" "main" {
   vpc_security_group_ids      = [data.terraform_remote_state.platform.outputs.rds_security_group_id]
   backup_retention_period     = var.environment == "prod" ? 14 : 7
   skip_final_snapshot         = var.environment != "prod"
+  deletion_protection         = var.environment == "prod"
   final_snapshot_identifier   = var.environment == "prod" ? "${local.name_prefix}-final-snapshot" : null
 
   tags = merge(local.common_tags, {
